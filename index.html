@@ -54,28 +54,20 @@ dialog button{flex:1}
 <p id="message" role="alert"></p>
 <button id="tout" type="button" disabled>Tout supprimer</button>
 <section id="grille"></section>
-<dialog id="boite"><form method="dialog" id="formAdmin">
-  <h2 id="question"></h2>
-  <input type="password" id="mdp" placeholder="Mot de passe administrateur" aria-label="Mot de passe administrateur">
-  <p id="erreur" role="alert"></p>
-  <div><button type="button" id="annuler">Annuler</button><button type="button" id="valider">Supprimer</button></div>
-</form></dialog>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script>
 // ▼ REMPLACEZ par la configuration de votre projet Firebase
 const firebaseConfig = {
-  apiKey: "VOTRE_API_KEY",
-  authDomain: "VOTRE_PROJET.firebaseapp.com",
-  databaseURL: "VOTRE_DATABASE_URL",
-  projectId: "VOTRE_PROJET",
-  appId: "VOTRE_APP_ID"
+  apiKey: "AIzaSyBTgnydywsxo7WPtffCtom0jAYMl1ap37Y",
+  authDomain: "numeros-14517.firebaseapp.com",
+  databaseURL: "https://numeros-14517-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "numeros-14517",
+  storageBucket: "numeros-14517.firebasestorage.app",
+  messagingSenderId: "154955115528",
+  appId: "1:154955115528:web:50b2a32c6adbb3ff30f5bd"
 };
-
-// Adresse du compte administrateur (le mot de passe n'est PAS dans ce fichier)
-const EMAIL_ADMIN = "admin@exemple.com";
 
 const $ = id => document.getElementById(id);
 const NOMS = ["Gris", "Orange", "Vert"];
@@ -92,39 +84,14 @@ function demarrer() {
   const db = firebase.database();
   const base = db.ref("numeros");
 
-  // Session admin séparée, jamais mémorisée
-  const admin = firebase.initializeApp(firebaseConfig, "admin");
-  let cible = null;
-  const ouvrir = (num, question) => {
-    cible = num;
-    $("question").textContent = question;
-    $("mdp").value = $("erreur").textContent = "";
-    $("boite").showModal();
-  };
-  $("tout").onclick = () => ouvrir(null, "Voulez-vous vraiment supprimer tous les numéros ?");
-  $("annuler").onclick = () => $("boite").close();
-  const supprimer = async () => {
-    const num = cible, mdp = $("mdp").value;
-    if (!mdp) return $("erreur").textContent = "Entrez le mot de passe.";
-    $("valider").disabled = true;
-    const auth = admin.auth();
+  const supprimer = async (num, question) => {
+    if (!confirm(question)) return;
     try {
-      await auth.setPersistence(firebase.auth.Auth.Persistence.NONE);
-      await auth.signInWithEmailAndPassword(EMAIL_ADMIN, mdp);
-      const ref = admin.database().ref("numeros");
-      await (num ? ref.child(num) : ref).remove();
-      $("boite").close();
+      await (num ? base.child(num) : base).remove();
       dire(num ? "Le numéro " + num + " a été supprimé." : "Tous les numéros ont été supprimés.", true);
-    } catch {
-      $("erreur").textContent = "Suppression refusée : mot de passe incorrect ou connexion impossible.";
-    } finally {
-      await auth.signOut().catch(() => {});
-      $("mdp").value = "";
-      $("valider").disabled = false;
-    }
+    } catch { echec(); }
   };
-  $("valider").onclick = supprimer;
-  $("formAdmin").onsubmit = e => { e.preventDefault(); supprimer(); };
+  $("tout").onclick = () => supprimer(null, "Voulez-vous vraiment supprimer tous les numéros ?");
 
   db.ref(".info/connected").on("value", s => {
     $("etat").textContent = s.val() ? "🟢 En direct" : "🔴 Hors ligne : reconnexion…";
@@ -149,7 +116,7 @@ function demarrer() {
       const suppr = document.createElement("button");
       suppr.className = "suppr";
       suppr.textContent = "Supprimer";
-      suppr.onclick = () => ouvrir(num, "Supprimer le numéro " + num + " ?");
+      suppr.onclick = () => supprimer(num, "Supprimer le numéro " + num + " pour tout le monde ?");
       caseDiv.append(bouton, suppr);
       return caseDiv;
     }));
