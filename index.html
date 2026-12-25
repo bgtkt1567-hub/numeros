@@ -94,6 +94,14 @@ input,select,textarea{
 .e1{background:var(--orange);color:#17212b}
 .e2{background:var(--vert);color:white}
 
+.changer-couleur{
+  width:100%;
+  margin-top:7px;
+  background:#303b49;
+  border-color:#596777;
+  font-weight:600;
+}
+
 .zone-details{
   display:none;
   margin-top:12px;
@@ -409,7 +417,6 @@ function demarrer(){
     titre.textContent="Détails du numéro "+num;
     zone.appendChild(titre);
 
-    // Compatibilité avec les anciens produits déjà enregistrés.
     if(v.p){
       const ancien=document.createElement("div");
       ancien.className="ligne-detail";
@@ -524,6 +531,7 @@ function demarrer(){
         const carte=document.createElement("div");
         carte.className="case";
 
+        // Le numéro ouvre les détails.
         const bouton=document.createElement("button");
         bouton.type="button";
         bouton.className="num e"+c;
@@ -543,6 +551,23 @@ function demarrer(){
           }
         };
 
+        // Le bouton séparé change la couleur.
+        const changer=document.createElement("button");
+        changer.type="button";
+        changer.className="changer-couleur";
+        changer.textContent="Changer couleur ("+NOMS[c]+")";
+
+        changer.onclick=async()=>{
+          try{
+            await base.child(num).update({
+              c:(c+1)%3
+            });
+            dire("Couleur modifiée pour le numéro "+num+".",true);
+          }catch{
+            echec();
+          }
+        };
+
         const suppr=document.createElement("button");
         suppr.type="button";
         suppr.className="suppr-num";
@@ -552,7 +577,7 @@ function demarrer(){
           supprimer(num,"Supprimer le numéro "+num+" et tous ses détails ?");
         };
 
-        carte.append(bouton,zone,suppr);
+        carte.append(bouton,changer,zone,suppr);
         return carte;
       })
     );
