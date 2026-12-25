@@ -5,282 +5,121 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tableau des numéros</title>
-
 <style>
 :root{
   color-scheme:dark;
-  --fond:#12161c;
-  --carte:#1e252e;
-  --texte:#eef2f6;
-  --action:#1f4fd1;
-  --gris:#434d5a;
-  --orange:#ffa01f;
-  --vert:#178a4c;
+  --fond:#12161c;--carte:#1e252e;--texte:#eef2f6;
+  --action:#1f4fd1;--gris:#434d5a;--orange:#ffa01f;--vert:#178a4c;
 }
 *{box-sizing:border-box;font-family:system-ui,sans-serif}
-body{
-  background:var(--fond);
-  color:var(--texte);
-  padding:16px;
-  padding-bottom:115px;
-  max-width:640px;
-  margin:auto;
-}
+body{background:var(--fond);color:var(--texte);padding:16px;padding-bottom:115px;max-width:640px;margin:auto}
 h1{font-size:1.5rem}
 #etat{font-size:.9rem;margin:4px 0 8px}
-button,input,select,textarea{
-  font-size:1rem;
-  min-height:46px;
-  border-radius:10px;
-  border:2px solid var(--gris);
-  padding:8px 12px;
-}
+button,input,select,textarea{font-size:1rem;min-height:46px;border-radius:10px;border:2px solid var(--gris);padding:8px 12px}
 button{cursor:pointer;background:var(--carte);color:var(--texte)}
 button:disabled{opacity:.5}
-input,select,textarea{
-  width:100%;
-  background:var(--carte);
-  color:var(--texte);
-}
-#tout{
-  width:100%;
-  margin:8px 0 12px;
-  background:#c62828;
-  border-color:#c62828;
-  color:white;
-  font-weight:600;
-}
-#compteurs{
-  display:grid;
-  grid-template-columns:repeat(4,1fr);
-  gap:8px;
-  margin-bottom:12px;
-}
-#compteurs div{
-  background:var(--carte);
-  border-radius:10px;
-  padding:8px 4px;
-  text-align:center;
-  border-top:6px solid var(--c,var(--texte));
-}
+input,select,textarea{width:100%;background:var(--carte);color:var(--texte)}
+#tout{width:100%;margin:8px 0 12px;background:#c62828;border-color:#c62828;color:white;font-weight:600}
+#compteurs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+#compteurs button{background:var(--carte);border-radius:10px;padding:8px 4px;text-align:center;border-top:6px solid var(--c,var(--texte));font-size:1rem}
+#compteurs button.actif{outline:3px solid white;outline-offset:2px}
 #compteurs b{display:block;font-size:1.5rem}
 #message{min-height:1.4em;color:#ff8a80}
 #message.ok{color:#6ee7a0}
-
-#grille{
-  display:grid;
-  grid-template-columns:1fr;
-  gap:10px;
-}
-.case{
-  background:var(--carte);
-  padding:10px;
-  border-radius:12px;
-}
-.num{
-  width:100%;
-  min-height:65px;
-  font-size:1.7rem;
-  font-weight:700;
-  border:0;
-  background:var(--gris);
-  color:white;
-}
-.num span{
-  display:block;
-  font-size:.75rem;
-  font-weight:400;
-}
+#grille{display:grid;grid-template-columns:1fr;gap:10px}
+.case{background:var(--carte);padding:10px;border-radius:12px}
+.num{width:100%;min-height:65px;font-size:1.7rem;font-weight:700;border:0;background:var(--gris);color:white}
+.num span{display:block;font-size:.75rem;font-weight:400}
 .e1{background:var(--orange);color:#17212b}
 .e2{background:var(--vert);color:white}
-
-.changer-couleur{
-  width:100%;
-  margin-top:7px;
-  background:#303b49;
-  border-color:#596777;
-  font-weight:600;
-}
-
-.zone-details{
-  display:none;
-  margin-top:12px;
-  padding-top:12px;
-  border-top:1px solid var(--gris);
-}
+.changer-couleur{width:100%;margin-top:7px;background:#303b49;border-color:#596777;font-weight:600}
+.zone-details{display:none;margin-top:12px;padding-top:12px;border-top:1px solid var(--gris)}
 .zone-details.ouverte{display:block}
-.titre-details{
-  font-size:1.05rem;
-  font-weight:700;
-  margin:0 0 10px;
-}
-.ligne-detail{
-  background:#121820;
-  border:1px solid var(--gris);
-  border-radius:10px;
-  padding:10px;
-  margin-bottom:9px;
-  display:grid;
-  gap:7px;
-}
+.titre-details{font-size:1.05rem;font-weight:700;margin:0 0 10px}
+.ligne-detail{background:#121820;border:1px solid var(--gris);border-radius:10px;padding:10px;margin-bottom:9px;display:grid;gap:7px}
 .ligne-detail small{color:#a9b4c0}
-.actions-detail{
-  display:flex;
-  gap:8px;
-}
+.actions-detail{display:flex;gap:8px}
 .actions-detail button{flex:1}
-.enregistrer{
-  background:var(--action);
-  border-color:var(--action);
-  color:white;
-}
-.supprimer-detail{
-  color:#ff8a80;
-}
-.ajout-detail{
-  margin-top:14px;
-  padding-top:12px;
-  border-top:1px solid var(--gris);
-  display:grid;
-  gap:8px;
-}
+.enregistrer{background:var(--action);border-color:var(--action);color:white}
+.supprimer-detail{color:#ff8a80}
+.ajout-detail{margin-top:14px;padding-top:12px;border-top:1px solid var(--gris);display:grid;gap:8px}
 .ajout-detail h3{margin:0 0 4px;font-size:1rem}
-.ajout-detail button{
-  background:var(--action);
-  border-color:var(--action);
-  color:white;
-  font-weight:600;
-}
-.suppr-num{
-  width:100%;
-  margin-top:10px;
-  border:0;
-  background:transparent;
-  color:#ff8a80;
-  min-height:38px;
-}
-
-#form{
-  position:fixed;
-  bottom:0;
-  left:0;
-  right:0;
-  z-index:9999;
-  display:grid;
-  grid-template-columns:1fr 115px;
-  gap:8px;
-  margin:auto;
-  padding:12px 16px calc(12px + env(safe-area-inset-bottom));
-  width:100%;
-  max-width:640px;
-  background:var(--fond);
-  border-top:1px solid var(--gris);
-}
+.ajout-detail button{background:var(--action);border-color:var(--action);color:white;font-weight:600}
+.suppr-num{width:100%;margin-top:10px;border:0;background:transparent;color:#ff8a80;min-height:38px}
+#form{position:fixed;bottom:0;left:0;right:0;z-index:9999;display:grid;grid-template-columns:1fr 115px;gap:8px;margin:auto;padding:12px 16px calc(12px + env(safe-area-inset-bottom));width:100%;max-width:640px;background:var(--fond);border-top:1px solid var(--gris)}
 #saisie{grid-column:1}
-#ajouter{
-  grid-column:2;
-  background:var(--action);
-  border-color:var(--action);
-  color:white;
-  font-weight:600;
-}
+#ajouter{grid-column:2;background:var(--action);border-color:var(--action);color:white;font-weight:600}
 @media(max-width:380px){
   #compteurs{gap:4px}
   #compteurs b{font-size:1.25rem}
+  #compteurs button{font-size:.9rem}
   #form{grid-template-columns:1fr 105px;padding-left:10px;padding-right:10px}
 }
 </style>
 </head>
-
 <body>
 
 <h1>Tableau des numéros</h1>
 <p id="etat">Connexion…</p>
-
 <button id="tout" type="button" disabled>Tout supprimer</button>
 
 <section id="compteurs">
-  <div>Tous<b id="n-tous">0</b></div>
-  <div style="--c:var(--gris)">Gris<b id="n0">0</b></div>
-  <div style="--c:var(--orange)">Orange<b id="n1">0</b></div>
-  <div style="--c:var(--vert)">Vert<b id="n2">0</b></div>
+  <button type="button" data-filtre="tous" class="actif">Tous<b id="n-tous">0</b></button>
+  <button type="button" data-filtre="0" style="--c:var(--gris)">Gris<b id="n0">0</b></button>
+  <button type="button" data-filtre="1" style="--c:var(--orange)">Orange<b id="n1">0</b></button>
+  <button type="button" data-filtre="2" style="--c:var(--vert)">Vert<b id="n2">0</b></button>
 </section>
 
 <p id="message" role="alert"></p>
 <section id="grille"></section>
 
 <form id="form" novalidate>
-  <input id="saisie"
-    inputmode="numeric"
-    maxlength="5"
-    autocomplete="off"
-    placeholder="Numéro : 4 ou 5 chiffres">
+  <input id="saisie" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="Numéro : 4 ou 5 chiffres">
   <button id="ajouter" disabled>Ajouter</button>
 </form>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-
 <script>
-const firebaseConfig = {
-  apiKey: "AIzaSyBTgnywsxo7WPtffCtom0jAYMl1ap37Y",
-  authDomain: "numeros-14517.firebaseapp.com",
-  databaseURL: "https://numeros-14517-default-rtdb.europe-west1.firebasedatabase.app",
-  projectId: "numeros-14517",
-  storageBucket: "numeros-14517.firebasestorage.app",
-  messagingSenderId: "154955115528",
-  appId: "1:154955115528:web:50b2a32c6adbb3ff30f5bd"
+const firebaseConfig={
+  apiKey:"AIzaSyBTgnywsxo7WPtffCtom0jAYMl1ap37Y",
+  authDomain:"numeros-14517.firebaseapp.com",
+  databaseURL:"https://numeros-14517-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId:"numeros-14517",
+  storageBucket:"numeros-14517.firebasestorage.app",
+  messagingSenderId:"154955115528",
+  appId:"1:154955115528:web:50b2a32c6adbb3ff30f5bd"
 };
 
-const GROUPES = {
-  "Cancal": [
-    "Cancal n°1 par 12",
-    "Cancal n°1 par 24",
-    "Cancal n°1 par 48",
-    "Cancal n°2 par 12",
-    "Cancal n°2 par 24",
-    "Cancal n°2 par 48",
-    "Cancal n°3 par 12",
-    "Cancal n°3 par 24",
-    "Cancal n°3 par 48"
+const GROUPES={
+  "Cancal":[
+    "Cancal n°1 par 12","Cancal n°1 par 24","Cancal n°1 par 48",
+    "Cancal n°2 par 12","Cancal n°2 par 24","Cancal n°2 par 48",
+    "Cancal n°3 par 12","Cancal n°3 par 24","Cancal n°3 par 48"
   ],
-  "Huîtres": [
+  "Huîtres":[
     "Fine de Claire Marennes-Oléron Label Rouge par 12",
     "Fine de Claire Marennes-Oléron Label Rouge par 24",
     "Fine de Claire Marennes-Oléron Label Rouge par 48",
-    "Sentinelle par 12",
-    "Sentinelle par 24",
-    "Sentinelle par 48"
+    "Sentinelle par 12","Sentinelle par 24","Sentinelle par 48"
   ],
-  "Plateaux": [
-    "Plateau Cap d’hag",
-    "Plateau Bretagne",
-    "Plateau crustacé",
-    "Plateau apéro marin",
-    "Plateau mer du Nord",
-    "Plateau maki"
+  "Plateaux":[
+    "Plateau Cap d’hag","Plateau Bretagne","Plateau crustacé",
+    "Plateau apéro marin","Plateau mer du Nord","Plateau maki"
   ],
-  "Assiettes": [
-    "Assiette plancha",
-    "Assiette fondu",
-    "Assiette festive",
-    "Assiette apéro"
+  "Assiettes":[
+    "Assiette plancha","Assiette fondu","Assiette festive","Assiette apéro"
   ],
-  "Autres produits": [
-    "Saumon belle vue",
-    "Saumon en croûte",
-    "Ceviche de dorade",
-    "Quenelle de brochet",
-    "Bouchée à la reine",
-    "Demi-homard belle vue",
-    "Ballotine de lotte foie gras",
-    "Papillote 3 poissons",
+  "Autres produits":[
+    "Saumon belle vue","Saumon en croûte","Ceviche de dorade",
+    "Quenelle de brochet","Bouchée à la reine","Demi-homard belle vue",
+    "Ballotine de lotte foie gras","Papillote 3 poissons",
     "Médaillon de lotte aux morilles"
   ]
 };
 
-const NOMS = ["Gris","Orange","Vert"];
-const $ = id => document.getElementById(id);
+const NOMS=["Gris","Orange","Vert"];
+const $=id=>document.getElementById(id);
 
 function dire(texte,ok=false){
   $("message").textContent=texte;
@@ -289,7 +128,6 @@ function dire(texte,ok=false){
 
 function creerSelect(valeur=""){
   const select=document.createElement("select");
-
   const debut=document.createElement("option");
   debut.value="";
   debut.textContent="Choisir un produit";
@@ -298,17 +136,14 @@ function creerSelect(valeur=""){
   Object.entries(GROUPES).forEach(([nom,produits])=>{
     const groupe=document.createElement("optgroup");
     groupe.label=nom;
-
     produits.forEach(produit=>{
       const option=document.createElement("option");
       option.value=produit;
       option.textContent=produit;
       groupe.appendChild(option);
     });
-
     select.appendChild(groupe);
   });
-
   select.value=valeur;
   return select;
 }
@@ -323,10 +158,10 @@ function demarrer(){
   firebase.initializeApp(firebaseConfig);
   const db=firebase.database();
   const base=db.ref("numeros");
+  let filtre="tous";
+  let derniereListe=[];
 
-  const echec=()=>{
-    dire("Action refusée. Vérifiez la connexion et les règles de la base.");
-  };
+  const echec=()=>dire("Action refusée. Vérifiez la connexion et les règles de la base.");
 
   const supprimer=async(num,question)=>{
     if(!confirm(question))return;
@@ -336,18 +171,25 @@ function demarrer(){
     }catch{echec();}
   };
 
-  $("tout").onclick=()=>{
-    supprimer(null,"Voulez-vous vraiment supprimer tous les numéros ?");
-  };
+  $("tout").onclick=()=>supprimer(null,"Voulez-vous vraiment supprimer tous les numéros ?");
 
   db.ref(".info/connected").on("value",s=>{
     $("etat").textContent=s.val()?"🟢 En direct":"🔴 Hors ligne : reconnexion…";
   });
 
+  // Gestion des filtres des compteurs.
+  document.querySelectorAll("#compteurs button").forEach(b=>{
+    b.onclick=()=>{
+      filtre=b.dataset.filtre;
+      document.querySelectorAll("#compteurs button").forEach(x=>x.classList.remove("actif"));
+      b.classList.add("actif");
+      afficher(derniereListe);
+    };
+  });
+
   function creerLigneDetail(num,id,detail){
     const ligne=document.createElement("div");
     ligne.className="ligne-detail";
-
     const choix=creerSelect(detail.p||"");
 
     const quantite=document.createElement("input");
@@ -372,20 +214,11 @@ function demarrer(){
 
     sauver.onclick=async()=>{
       const q=Number(quantite.value);
-      if(!choix.value){
-        dire("Choisissez un produit.");
-        return;
-      }
-      if(!Number.isInteger(q)||q<1){
-        dire("Indiquez une quantité valide.");
-        return;
-      }
-
+      if(!choix.value){dire("Choisissez un produit.");return;}
+      if(!Number.isInteger(q)||q<1){dire("Indiquez une quantité valide.");return;}
       try{
         await base.child(num+"/details/"+id).update({
-          p:choix.value,
-          q:q,
-          note:remarque.value.trim()
+          p:choix.value,q:q,note:remarque.value.trim()
         });
         dire("Détail enregistré.",true);
       }catch{echec();}
@@ -395,7 +228,6 @@ function demarrer(){
     effacer.type="button";
     effacer.className="supprimer-detail";
     effacer.textContent="Supprimer";
-
     effacer.onclick=async()=>{
       if(!confirm("Supprimer ce produit ?"))return;
       try{
@@ -411,7 +243,6 @@ function demarrer(){
 
   function creerDetails(num,v,zone){
     zone.replaceChildren();
-
     const titre=document.createElement("p");
     titre.className="titre-details";
     titre.textContent="Détails du numéro "+num;
@@ -420,49 +251,36 @@ function demarrer(){
     if(v.p){
       const ancien=document.createElement("div");
       ancien.className="ligne-detail";
-
       const info=document.createElement("small");
       info.textContent="Ancien détail enregistré";
-
       const nom=document.createElement("strong");
       nom.textContent=v.p;
-
       const q=document.createElement("p");
       q.textContent="Quantité : "+(v.q||1);
-
       const migrer=document.createElement("button");
       migrer.type="button";
       migrer.className="enregistrer";
       migrer.textContent="Conserver ce produit dans les détails";
-
       migrer.onclick=async()=>{
         try{
           const nouveau=base.child(num+"/details").push();
-          await nouveau.set({
-            p:v.p,
-            q:v.q||1,
-            note:""
-          });
+          await nouveau.set({p:v.p,q:v.q||1,note:""});
           await base.child(num).update({p:null,q:null});
           dire("Ancien produit conservé.",true);
         }catch{echec();}
       };
-
       ancien.append(info,nom,q,migrer);
       zone.appendChild(ancien);
     }
 
-    const details=v.details||{};
-    Object.entries(details).forEach(([id,detail])=>{
+    Object.entries(v.details||{}).forEach(([id,detail])=>{
       zone.appendChild(creerLigneDetail(num,id,detail||{}));
     });
 
     const ajout=document.createElement("div");
     ajout.className="ajout-detail";
-
     const sousTitre=document.createElement("h3");
     sousTitre.textContent="Ajouter un produit";
-
     const choix=creerSelect();
 
     const quantite=document.createElement("input");
@@ -479,26 +297,13 @@ function demarrer(){
     const bouton=document.createElement("button");
     bouton.type="button";
     bouton.textContent="+ Ajouter ce produit";
-
     bouton.onclick=async()=>{
       const q=Number(quantite.value);
-
-      if(!choix.value){
-        dire("Choisissez un produit.");
-        return;
-      }
-      if(!Number.isInteger(q)||q<1){
-        dire("Indiquez une quantité valide.");
-        return;
-      }
-
+      if(!choix.value){dire("Choisissez un produit.");return;}
+      if(!Number.isInteger(q)||q<1){dire("Indiquez une quantité valide.");return;}
       try{
         const nouveau=base.child(num+"/details").push();
-        await nouveau.set({
-          p:choix.value,
-          q:q,
-          note:remarque.value.trim()
-        });
+        await nouveau.set({p:choix.value,q:q,note:remarque.value.trim()});
         dire("Produit ajouté au numéro "+num+".",true);
       }catch{echec();}
     };
@@ -507,110 +312,91 @@ function demarrer(){
     zone.appendChild(ajout);
   }
 
-  base.on("value",snap=>{
-    const liste=[];
-
-    snap.forEach(e=>{
-      const v=e.val()||{};
-      liste.push({
-        num:e.key,
-        c:Number.isInteger(v.c)&&v.c>=0&&v.c<=2?v.c:0,
-        t:Number(v.t)||0,
-        v:v
-      });
-    });
-
-    liste.sort((a,b)=>a.t-b.t);
+  function afficher(liste){
     const total=[0,0,0];
+    liste.forEach(item=>total[item.c]++);
+
+    $("n-tous").textContent=liste.length;
+    total.forEach((n,i)=>$("n"+i).textContent=n);
+
+    const visibles=filtre==="tous"?liste:liste.filter(item=>String(item.c)===filtre);
 
     $("grille").replaceChildren(
-      ...liste.map(item=>{
+      ...visibles.map(item=>{
         const {num,c,v}=item;
-        total[c]++;
-
         const carte=document.createElement("div");
         carte.className="case";
 
-        // Le numéro ouvre les détails.
         const bouton=document.createElement("button");
         bouton.type="button";
         bouton.className="num e"+c;
-
         const libelle=document.createElement("span");
         libelle.textContent=NOMS[c];
-
         bouton.append(num,libelle);
 
         const zone=document.createElement("div");
         zone.className="zone-details";
-
         bouton.onclick=()=>{
           zone.classList.toggle("ouverte");
-          if(zone.classList.contains("ouverte")){
-            creerDetails(num,v,zone);
-          }
+          if(zone.classList.contains("ouverte"))creerDetails(num,v,zone);
         };
 
-        // Le bouton séparé change la couleur.
         const changer=document.createElement("button");
         changer.type="button";
         changer.className="changer-couleur";
         changer.textContent="Changer couleur ("+NOMS[c]+")";
-
         changer.onclick=async()=>{
           try{
-            await base.child(num).update({
-              c:(c+1)%3
-            });
+            await base.child(num).update({c:(c+1)%3});
             dire("Couleur modifiée pour le numéro "+num+".",true);
-          }catch{
-            echec();
-          }
+          }catch{echec();}
         };
 
         const suppr=document.createElement("button");
         suppr.type="button";
         suppr.className="suppr-num";
         suppr.textContent="Supprimer ce numéro";
-
-        suppr.onclick=()=>{
-          supprimer(num,"Supprimer le numéro "+num+" et tous ses détails ?");
-        };
+        suppr.onclick=()=>supprimer(num,"Supprimer le numéro "+num+" et tous ses détails ?");
 
         carte.append(bouton,changer,zone,suppr);
         return carte;
       })
     );
+  }
 
-    $("n-tous").textContent=liste.length;
-    total.forEach((n,i)=>$("n"+i).textContent=n);
-
+  base.on("value",snap=>{
+    derniereListe=[];
+    snap.forEach(e=>{
+      const v=e.val()||{};
+      derniereListe.push({
+        num:e.key,
+        c:Number.isInteger(v.c)&&v.c>=0&&v.c<=2?v.c:0,
+        t:Number(v.t)||0,
+        v:v
+      });
+    });
+    derniereListe.sort((a,b)=>a.t-b.t);
+    afficher(derniereListe);
     $("ajouter").disabled=false;
-    $("tout").disabled=!liste.length;
+    $("tout").disabled=!derniereListe.length;
   },echec);
 
   $("form").onsubmit=async ev=>{
     ev.preventDefault();
-
     const num=$("saisie").value.trim();
-
     if(!/^[0-9]{4,5}$/.test(num)){
       dire("Entrez exactement 4 ou 5 chiffres.");
       return;
     }
-
     dire("");
-
     try{
       const r=await base.child(num).transaction(v=>
         v===null?{c:0,t:Date.now(),details:{}}:undefined
       );
-
       if(!r.committed){
         dire("Le numéro "+num+" est déjà dans le tableau.");
         return;
       }
-
       $("saisie").value="";
       dire("Numéro ajouté avec succès.",true);
     }catch{echec();}
