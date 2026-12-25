@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tableau des numéros</title>
+<style>
+:root{color-scheme:dark;--fond:#12161c;--carte:#1e252e;--texte:#eef2f6;--action:#1f4fd1;--gris:#434d5a;--orange:#ffa01f;--vert:#178a4c}
+*{box-sizing:border-box;margin:0;font-family:system-ui,sans-serif}
+body{background:var(--fond);color:var(--texte);padding:16px;max-width:640px;margin:auto}
+h1{font-size:1.5rem}
+#etat{font-size:.9rem;margin:4px 0 12px}
+#compteurs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#compteurs div{background:var(--carte);border-radius:10px;padding:8px;text-align:center;border-top:6px solid var(--c,var(--texte))}
+#compteurs b{display:block;font-size:1.6rem}
+#form{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px}
+input,button{font-size:1.15rem;min-height:52px;border-radius:10px;border:2px solid var(--gris);padding:0 14px}
+input{flex:1;min-width:140px;background:var(--carte);color:var(--texte)}
+button{cursor:pointer;background:var(--carte);color:var(--texte)}
+#form button{background:var(--action);border-color:var(--action);color:#fff;font-weight:600}
+button:disabled{opacity:.5}
+#message{min-height:1.4em;color:#ff8a80;margin-bottom:8px}
+#grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.case{display:flex;flex-direction:column;gap:2px}
+.num{min-height:72px;font-size:1.8rem;font-weight:700;font-variant-numeric:tabular-nums;border:0;background:var(--gris);color:var(--texte)}
+.num span{display:block;font-size:.75rem;font-weight:400}
+.e1{background:var(--orange);color:#17212b}
+.e2{background:var(--vert);color:#fff}
+.suppr{min-height:40px;font-size:.9rem;background:none;border:0;color:#a9b4c0}
+#tout{width:100%;margin-bottom:12px;background:#c62828;border-color:#c62828;color:#fff;font-weight:600}
+#message.ok{color:#6ee7a0}
+dialog{margin:auto;width:min(92vw,400px);border:0;border-radius:14px;padding:20px;background:var(--carte);color:var(--texte)}
+dialog::backdrop{background:#0008}
+dialog input{width:100%;margin:12px 0 4px}
+dialog div{display:flex;gap:8px;margin-top:8px}
+dialog button{flex:1}
+#valider{background:#c62828;border-color:#c62828;color:#fff}
+#erreur{color:#ff8a80;min-height:1.4em}
+</style>
+</head>
+<body>
+<h1>Tableau des numéros</h1>
+<p id="etat">Connexion…</p>
+<section id="compteurs">
+  <div>Tous<b id="n-tous">0</b></div>
+  <div style="--c:var(--gris)">Gris<b id="n0">0</b></div>
+  <div style="--c:var(--orange)">Orange<b id="n1">0</b></div>
+  <div style="--c:var(--vert)">Vert<b id="n2">0</b></div>
+</section>
+<form id="form" novalidate>
+  <input id="saisie" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="4 ou 5 chiffres" aria-label="Numéro">
+  <button id="ajouter" disabled>Ajouter un numéro</button>
+</form>
+<p id="message" role="alert"></p>
+<button id="tout" type="button" disabled>Tout supprimer</button>
+<section id="grille"></section>
+<dialog id="boite"><form method="dialog" id="formAdmin">
+  <h2 id="question"></h2>
+  <input type="password" id="mdp" placeholder="Mot de passe administrateur" aria-label="Mot de passe administrateur">
+  <p id="erreur" role="alert"></p>
+  <div><button type="button" id="annuler">Annuler</button><button type="button" id="valider">Supprimer</button></div>
+</form></dialog>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script>
+// ▼ REMPLACEZ par la configuration de votre projet Firebase
+const firebaseConfig = {
+  apiKey: "VOTRE_API_KEY",
+  authDomain: "VOTRE_PROJET.firebaseapp.com",
+  databaseURL: "VOTRE_DATABASE_URL",
+  projectId: "VOTRE_PROJET",
+  appId: "VOTRE_APP_ID"
+};
+
+// Adresse du compte administrateur (le mot de passe n'est PAS dans ce fichier)
+const EMAIL_ADMIN = "admin@exemple.com";
+
+const $ = id => document.getElementById(id);
+const NOMS = ["Gris", "Orange", "Vert"];
+const dire = (texte, ok) => { $("message").textContent = texte; $("message").className = ok ? "ok" : ""; };
+const echec = () => dire("Action refusée. Vérifiez la connexion et les règles de la base.");
+
+function demarrer() {
+  if (!window.firebase || firebaseConfig.databaseURL.startsWith("VOTRE")) {
+    $("etat").textContent = "Non configurée";
+    dire(window.firebase ? "Ajoutez votre configuration Firebase dans index.html." : "Firebase n’a pas pu se charger. Vérifiez internet.");
+    return;
+  }
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.database();
+  const base = db.ref("numeros");
+
+  // Session admin séparée, jamais mémorisée
+  const admin = firebase.initializeApp(firebaseConfig, "admin");
+  let cible = null;
+  const ouvrir = (num, question) => {
+    cible = num;
+    $("question").textContent = question;
+    $("mdp").value = $("erreur").textContent = "";
+    $("boite").showModal();
+  };
+  $("tout").onclick = () => ouvrir(null, "Voulez-vous vraiment supprimer tous les numéros ?");
+  $("annuler").onclick = () => $("boite").close();
+  const supprimer = async () => {
+    const num = cible, mdp = $("mdp").value;
+    if (!mdp) return $("erreur").textContent = "Entrez le mot de passe.";
+    $("valider").disabled = true;
+    const auth = admin.auth();
+    try {
+      await auth.setPersistence(firebase.auth.Auth.Persistence.NONE);
+      await auth.signInWithEmailAndPassword(EMAIL_ADMIN, mdp);
+      const ref = admin.database().ref("numeros");
+      await (num ? ref.child(num) : ref).remove();
+      $("boite").close();
+      dire(num ? "Le numéro " + num + " a été supprimé." : "Tous les numéros ont été supprimés.", true);
+    } catch {
+      $("erreur").textContent = "Suppression refusée : mot de passe incorrect ou connexion impossible.";
+    } finally {
+      await auth.signOut().catch(() => {});
+      $("mdp").value = "";
+      $("valider").disabled = false;
+    }
+  };
+  $("valider").onclick = supprimer;
+  $("formAdmin").onsubmit = e => { e.preventDefault(); supprimer(); };
+
+  db.ref(".info/connected").on("value", s => {
+    $("etat").textContent = s.val() ? "🟢 En direct" : "🔴 Hors ligne : reconnexion…";
+  });
+
+  base.on("value", snap => {
+    const liste = [];
+    snap.forEach(e => { liste.push({ num: e.key, ...e.val() }); });
+    liste.sort((a, b) => a.t - b.t);
+    const total = [0, 0, 0];
+    $("grille").replaceChildren(...liste.map(({ num, c }) => {
+      total[c]++;
+      const caseDiv = document.createElement("div");
+      caseDiv.className = "case";
+      const bouton = document.createElement("button");
+      bouton.className = "num e" + c;
+      const libelle = document.createElement("span");
+      libelle.textContent = NOMS[c];
+      bouton.append(num, libelle);
+      bouton.onclick = () => base.child(num + "/c")
+        .transaction(v => v === null ? v : (v + 1) % 3).catch(echec);
+      const suppr = document.createElement("button");
+      suppr.className = "suppr";
+      suppr.textContent = "Supprimer";
+      suppr.onclick = () => ouvrir(num, "Supprimer le numéro " + num + " ?");
+      caseDiv.append(bouton, suppr);
+      return caseDiv;
+    }));
+    $("n-tous").textContent = liste.length;
+    total.forEach((n, i) => $("n" + i).textContent = n);
+    $("ajouter").disabled = false;
+    $("tout").disabled = !liste.length;
+  }, echec);
+
+  $("form").onsubmit = async ev => {
+    ev.preventDefault();
+    const num = $("saisie").value.trim();
+    if (!/^[0-9]{4,5}$/.test(num)) return dire("Entrez exactement 4 ou 5 chiffres.");
+    dire("");
+    $("saisie").value = "";
+    try {
+      const r = await base.child(num).transaction(v => v === null ? { c: 0, t: Date.now() } : undefined);
+      if (!r.committed) dire("Le numéro " + num + " est déjà dans le tableau.");
+    } catch { echec(); }
+  };
+}
+demarrer();
+</script>
+</body>
+</html>
